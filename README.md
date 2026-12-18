@@ -1,174 +1,110 @@
-# soc-monitoring-lab
-SOC Monitoring VM Lab (Wazuh SIEM)
+# SOC Monitoring Lab (Wazuh SIEM)
 
-This repository documents my home SOC and SIEM lab built using:
+My first security project: a home SOC lab where I deployed the Wazuh SIEM, connected Windows and Linux endpoints, simulated attacker techniques with Atomic Red Team, and investigated the resulting alerts like a SOC analyst, mapping each one to MITRE ATT&CK.
 
-Wazuh manager, indexer, and dashboard on Ubuntu Server
-Windows 10 VM with Wazuh agent
-Simulated attacker techniques using Atomic Red Team
-Log analysis across DNS, FTP, HTTP, DHCP, SMTP, and tunnel traffic
+**Stack:** Wazuh (manager, indexer, dashboard) on Ubuntu Server · Windows 10 VM with the Wazuh agent · Linux agent · Atomic Red Team · PowerShell
 
-This project demonstrates practical SOC skills including deploying and configuring a SIEM, installing and managing endpoint agents, running threat simulations, performing alert analysis, and mapping detections to MITRE ATT&CK.
+![Wazuh MITRE ATT&CK dashboard](./screenshots/wazuh-mitre-dashboard.png)
 
-Lab Overview
+## Architecture
 
-Wazuh Manager Stack:
-Ubuntu Server running Wazuh Manager, Indexer, and Dashboard
+```mermaid
+flowchart LR
+    analyst["Analyst laptop"] -- "HTTPS 443" --> dash["Wazuh dashboard"]
+    analyst -- "SSH 22" --> mgr
+    subgraph server["Ubuntu Server (cloud VM)"]
+        mgr["Wazuh manager"] --> idx["Wazuh indexer"] --> dash
+    end
+    win["Windows 10 VM<br/>Wazuh agent"] -- "TCP 1514 events<br/>TCP 1515 enrollment" --> mgr
+    lin["Linux endpoint<br/>Wazuh agent"] -- "TCP 1514 / 1515" --> mgr
+```
 
-Endpoints:
-Windows 10 VM with Wazuh agent
-(Optional) Additional Linux agents
+Details: [Lab architecture](./Documents/Lab-architecture.md)
 
-Traffic Analyzed:
-DNS, HTTP, FTP, tunnel, DHCP, SMTP logs, and Windows Security logs
+## What I did
 
-Repository Structure
+| Step | Write-up |
+|---|---|
+| 1. Deployed the Wazuh stack on Ubuntu Server | [Wazuh manager setup](./Documents/Wazuh-Manager-Setup.md) |
+| 2. Enrolled a Windows 10 endpoint | [Windows agent setup](./Documents/Windows-Agent-Setup.md) |
+| 3. Ran attacker simulations | [Atomic Red Team tests](./Documents/Atomic-red-team-tests.md) |
+| 4. Investigated the alerts | [Log analysis workflow](./Documents/log-analysis.md) |
+| 5. Mapped detections to ATT&CK | [MITRE ATT&CK mapping](./Documents/mitre-attack-mapping.md) |
 
+## Techniques tested
+
+| ATT&CK ID | Technique | How it was generated | Evidence |
+|---|---|---|---|
+| T1110 | Brute Force | Repeated failed SSH logins | Wazuh rule 5716 + custom rule 100001 |
+| T1078 | Valid Accounts | Successful SSH login | Wazuh rule 5501 |
+| T1059 | Command and Scripting Interpreter | Admin commands on Linux | Command monitoring, FIM alerts |
+| T1543.003 | Create or Modify System Process: Windows Service | Installing the Wazuh agent service | Windows Event ID 7045 |
+| T1082 | System Information Discovery | `systeminfo` | Screenshot, Wazuh inventory |
+| T1033 | System Owner/User Discovery | `whoami /priv` | Screenshot |
+| T1069.001 | Permission Groups Discovery: Local Groups | Local group listing | Screenshot |
+| T1057 | Process Discovery | Process listing | Screenshot |
+| T1518 | Software Discovery | Installed-software listing | Screenshot |
+| T1016 | System Network Configuration Discovery | Firewall rule listing | Screenshot |
+
+Full test notes: [Atomic Red Team tests](./Documents/Atomic-red-team-tests.md)
+
+## Repository layout
+
+```
 soc-monitoring-lab/
-README.md
-documentation
-scripts
-logs-samples
-screenshots
-skills demonstrated
-what I learned
+├── README.md
+├── Documents/      setup guides, test write-ups, analysis workflow, ATT&CK mapping
+└── screenshots/    PowerShell discovery output and Wazuh dashboards
+```
 
-Documentation Includes
+## Screenshots
 
-Architecture overview
-Wazuh Manager setup
-Windows agent setup
-Atomic Red Team simulations
-Log analysis workflows
-MITRE ATT&CK mapping
+<details>
+<summary>Windows discovery commands (Atomic Red Team)</summary>
 
-Project Goals
+| | |
+|---|---|
+| System information<br>![System info](./screenshots/Powershell-systeminfo.png) | Privileges<br>![whoami /priv](./screenshots/Powershell-whoami-privledges.png) |
+| Local groups<br>![Local groups](./screenshots/powershell-local-groups.png) | Processes<br>![Processes](./screenshots/Powershell-process-list.png) |
+| Installed software<br>![Installed software](./screenshots/powershell-installed-software.png) | Firewall rules<br>![Firewall rules](./screenshots/powershell-firewall-rules.png) |
 
-Build hands-on SOC experience
-Learn SIEM deployment and tuning
-Practice analyzing Windows and network logs
-Test detection against real attacker techniques
-Document findings like a SOC analyst
+</details>
 
-Future Enhancements
+<details>
+<summary>Wazuh MITRE ATT&CK dashboards</summary>
 
-Add Sysmon to Windows endpoint
-Add Suricata IDS
-More MITRE ATT&CK coverage
-Custom Wazuh rules
-Full incident report write-ups
-Screenshots
+![MITRE dashboard](./screenshots/wazuh-mitre-dashboard.png)
+![MITRE dashboard 2](./screenshots/wazuh-mitre-dashboard-2.png)
 
-Windows VM – Atomic Test Execution
+</details>
 
-System Information
-![System Info](./screenshots/Powershell-systeminfo.png)
+## Skills demonstrated
 
-Privilege Enumeration
-![Whoami Privileges](./screenshots/Powershell-whoami-privledges.png)
+- **SIEM deployment:** installed and configured the full Wazuh stack and verified log flow from multiple endpoints.
+- **Endpoint monitoring:** enrolled Windows and Linux agents; confirmed visibility of authentication, process, service and file changes.
+- **Threat simulation:** ran safe, contained Atomic Red Team and SSH-based tests to generate realistic telemetry.
+- **Detection engineering basics:** worked with default Wazuh rules, alert levels and a custom local rule.
+- **Alert investigation:** reviewed alerts, pivoted into raw logs, built timelines and wrote conclusions.
+- **MITRE ATT&CK:** mapped each test to a technique and used the mapping to find coverage gaps.
+- **Linux and Windows administration:** SSH, services, logs, PowerShell enumeration, Event Log review.
 
-Local Groups
-![Local Groups](./screenshots/powershell-local-groups.png)
+## What I learned
 
-Process List
-![Processes](./screenshots/Powershell-process-list.png)
+- **How a SIEM actually works:** how events travel from an endpoint agent to the manager, get decoded, match rules and become alerts.
+- **Why endpoint visibility matters:** process creation, logon and PowerShell events carry most of the signal.
+- **What attacks look like in logs:** running the discovery commands myself made ATT&CK techniques concrete.
+- **How to investigate:** asking what happened before and after an event, and building a timeline before concluding.
+- **How to measure coverage:** mapping to ATT&CK shows which techniques are detected and which need more logging or tuning.
+- **How to document technical work** so someone else can follow and reproduce it.
 
-Installed Software
-![Installed Software](./screenshots/powershell-installed-software.png)
+## Next steps
 
-Firewall Rules
-![Firewall Rules](./screenshots/powershell-firewall-rules.png)
+- [ ] Add Sysmon to the Windows endpoint for richer process and network events
+- [ ] Add Suricata IDS for network detections
+- [ ] Write custom Wazuh rules for the discovery commands above
+- [ ] Extend ATT&CK coverage to persistence, privilege escalation and lateral movement
+- [ ] Publish full incident write-ups using the [investigation template](./Documents/log-analysis.md#step-5-write-the-investigation-summary)
 
 ---
 
-Wazuh MITRE ATT&CK Detections
-MITRE Dashboard View 1
-![MITRE Dashboard](./screenshots/wazuh-mitre-dashboard.png)
-
-MITRE Dashboard View 2
-![MITRE Dashboard 2](./screenshots/wazuh-mitre-dashboard-2.png)
-
-
-Skills Demonstrated
-
-SIEM Deployment and Configuration
-Installed and configured the full Wazuh stack including the manager, indexer, and dashboard.
-Established secure agent communication over TCP and verified log flow from multiple endpoints.
-
-Endpoint Monitoring
-Deployed Wazuh agents on Windows and Linux systems.
-Confirmed visibility into security events, process activity, authentication logs, and system changes.
-
-Log Analysis
-Reviewed and interpreted a wide range of logs including Windows Security events, DNS, FTP, HTTP, DHCP, SMTP, and tunnel activity.
-Analyzed raw logs and correlated events across multiple sources.
-Used systematic investigation workflows including alert review, pivoting, timeline creation, and conclusion building.
-
-MITRE ATT&CK Framework Application
-Mapped simulated attacker activities to relevant ATT&CK techniques.
-Validated coverage using Wazuh’s MITRE integration and dashboard views.
-Documented techniques, detections, and visibility gaps.
-
-Threat Simulation
-Executed safe reconnaissance-style Atomic Red Team commands.
-Simulated brute-force attempts, valid logins, Linux command execution, Windows service installation, and agent registration events.
-Generated realistic telemetry to test detection rules and pipeline accuracy.
-
-Detection Engineering Foundations
-Confirmed baseline Wazuh rules, custom local rules, and alert levels.
-Observed rule behavior for authentication failures, process execution, service installation, and PowerShell usage.
-
-Incident Response Fundamentals
-Applied SOC investigation methods including event review, context gathering, root-cause analysis, and response recommendations.
-Built investigation summaries based on event data.
-
-Linux Administration
-Performed SSH testing, system updates, service management, and log file review.
-Used the Linux audit subsystem and Sysmon for visibility where applicable.
-
-Windows Administration
-Executed system discovery, privilege enumeration, process inspection, and software inventory commands using PowerShell.
-Reviewed Event Logs and understood their relevance to detection.
-
-Documentation and Reporting
-Created detailed documentation covering architecture, setup steps, tests, detections, and analysis.
-Organized materials into a structured, recruiter-ready GitHub project.
-
-What I Learned
-
-Understanding of SIEM internals
-Gained real experience installing and configuring a SIEM platform rather than only reading about one.
-Learned how logs flow from endpoints to the manager and how alerts are generated.
-
-Importance of endpoint visibility
-Learned how essential Windows and Linux visibility is for any SOC.
-Understood the value of collecting process creation events, login events, PowerShell logs, and network activity.
-
-How attacker techniques look in logs
-By running reconnaissance-style PowerShell commands and SSH-based simulations, I learned how typical adversary behaviors appear in real logs.
-This made MITRE ATT&CK more practical and easier to understand.
-
-How detections are triggered
-Observed how Wazuh rules match event IDs, strings, and patterns.
-Tested both default and custom rules to understand how alerts are generated.
-
-How to investigate alerts like a SOC analyst
-Learned to break down alerts, pivot into deeper logs, identify patterns, and build timelines.
-Improved at asking investigative questions such as what happened before and after each event.
-
-How to evaluate detection coverage
-By mapping events to MITRE techniques, I learned how to measure detection coverage and identify improvement areas.
-Gained clarity on which techniques are well-detected and which need additional logging or tuning.
-
-Agent deployment and configuration workflow
-Learned how to generate and apply Wazuh agent enrollment keys.
-Understood how agents authenticate, register, and send telemetry to the manager.
-
-Hands-on Linux and Windows administration
-Strengthened experience in command-line operations, SSH usage, system configuration, and log file inspection.
-
-How to document a technical project
-Created a complete GitHub project including architecture, setup, test execution, results, analysis, and screenshots.
-Learned how to explain complex security processes clearly and professionally.
-
-Overall, this project provided practical experience across SOC analysis, endpoint monitoring, threat simulation, and SIEM operations. It served as a realistic introduction to blue team workflows and helped build confidence in detecting and investigating
+All tests were run in an isolated lab environment, never on production systems.

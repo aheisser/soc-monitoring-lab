@@ -1,26 +1,41 @@
-Windows Agent Setup (Completed):
+# Windows Agent Setup
 
-1. Downloaded Agent
-Downloaded the Windows agent version matching my manager version from the official Wazuh downloads page.
+How the Windows 10 VM was enrolled with the Wazuh manager.
 
-2. Installation
-Ran the installer and selected:
-- Manager IP: 3.136.199.24
-- Protocol: TCP
-- Port: 1514
-- Agent Name: WindowsVM-Lab
+## 1. Download the agent
 
-3. Authentication Key
-Generated an enrollment key from the Wazuh Manager using:
+Downloaded the Windows agent matching the manager's version from the official Wazuh downloads page.
+
+## 2. Install
+
+Ran the installer with:
+
+| Setting | Value |
+|---|---|
+| Manager IP | `<MANAGER_IP>` |
+| Protocol | TCP |
+| Port | 1514 |
+| Agent name | `WindowsVM-Lab` |
+
+## 3. Add the authentication key
+
+Generated the agent's key on the manager:
+
+```bash
 sudo /var/ossec/bin/manage_agents
+```
 
 Pasted the key into the Windows agent configuration.
 
-4. Agent Activation
+## 4. Start the agent
+
 Started the Wazuh agent service on Windows.
 
-5. Verification
-Wazuh dashboard → Agents page:
-- Windows VM displayed correctly
-- Status: ACTIVE
-- Logs started appearing
+## 5. Verify
+
+Wazuh dashboard → Agents:
+- `WindowsVM-Lab` listed
+- Status **Active**
+- Events started arriving
+
+Next: [run the Atomic Red Team tests](./Atomic-red-team-tests.md).

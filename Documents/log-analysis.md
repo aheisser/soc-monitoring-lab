@@ -1,130 +1,90 @@
-Log Analysis Workflow
+# Log Analysis Workflow
 
-This document explains the SOC-style analysis process used during the project to investigate alerts and suspicious activity in Wazuh.
+The SOC-style process used in this lab to investigate alerts and suspicious activity in Wazuh.
 
----
+## Purpose
 
-Purpose
+- Practice real SOC analyst investigation
+- Correlate Windows and network logs
+- Build timelines of activity
+- Interpret alert details, reach a conclusion and recommend actions
 
-- Practice real SOC analyst investigation  
-- Correlate Windows and network logs  
-- Build timelines of activity  
-- Interpret alert details  
-- Make conclusions and recommend actions  
+## Step 1: Review the alert
 
----
+For each alert, note:
 
-Step 1 — Review the Alert
+| Field | Example question |
+|---|---|
+| Rule ID and description | Which rule fired, and why? |
+| Severity (level) | How urgent is it? |
+| Timestamp | When did it happen? |
+| Source user and IP | Who or what caused it? |
+| Affected host | Where did it happen? |
 
-For each alert in Wazuh:
+This is the starting point for the investigation.
 
-- Rule ID  
-- Description  
-- Severity  
-- Timestamp  
-- Source user  
-- Source IP  
-- Affected host  
+![Wazuh MITRE ATT&CK dashboard](../screenshots/wazuh-mitre-dashboard.png)
+![Wazuh MITRE ATT&CK dashboard, second view](../screenshots/wazuh-mitre-dashboard-2.png)
 
-This becomes the starting point for the investigation.
+## Step 2: Pivot to the raw logs
 
-Log Analysis Workflow
+Open the events behind the alert in the Wazuh dashboard.
 
-Step 1 — Review the Alert
+**Windows event IDs used most:**
 
-Example alert displayed in Wazuh MITRE dashboard:
+| Event ID | Meaning |
+|---|---|
+| 4624 / 4625 | Successful / failed logon |
+| 4688 | Process created |
+| 4104 | PowerShell script block |
+| 7045 | Service installed |
 
-![MITRE Dashboard](../screenshots/wazuh-mitre-dashboard.png)
+**Other sources:** DNS, HTTP, FTP, SMTP, DHCP and tunnel/VPN logs.
 
-Another example dashboard view:
+**Pivot questions:**
+- What happened before the alert?
+- What happened after?
+- Is this normal for this host or user?
 
-![MITRE Dashboard 2](../screenshots/wazuh-mitre-dashboard-2.png)
+## Step 3: Protocol-specific checks
 
+| Protocol | Look for |
+|---|---|
+| DNS | Suspicious domains, high-frequency queries, possible beaconing |
+| HTTP | Unknown or malicious endpoints, unusual user agents |
+| FTP | Login failures, unusual file transfers |
+| SMTP | Unexpected outbound mail, suspicious sender accounts |
+| DHCP | IP address changes, new devices |
+| Tunnel/VPN | Unexpected tunnels, unknown endpoints |
 
----
+## Step 4: Build a timeline
 
-Step 2 — Pivot to Raw Logs
+Put the events in order to decide whether the activity is malicious or benign:
 
-Use the Wazuh Dashboard to view logs related to the alert:
+| Time | Event |
+|---|---|
+| T0 | User logs in (4624) |
+| T1 | PowerShell runs a suspicious command (4104) |
+| T2 | DNS query to a suspicious domain |
+| T3 | Outbound connection attempt |
+| T4 | Wazuh alert fires |
 
-Common log sources used:
-- Windows Security Logs
-  - Logon/logoff (4624, 4625)
-  - Process creation (4688)
-  - PowerShell logs (4104)
-- DNS Logs 
-- HTTP Logs  
-- FTP Logs  
-- Tunnel / VPN activity  
-- DHCP events
+## Step 5: Write the investigation summary
 
-Pivot questions:
-- What happened before the alert?  
-- What happened after?  
-- Is this normal behavior for this host or user? 
+Template used in this lab:
 
----
-
-Step 3 — Protocol-Specific Checks
-
-DNS
-- Suspicious domains  
-- High-frequency queries  
-- Possible beaconing  
-
-HTTP
-- Requests to unknown or malicious endpoints  
-- Suspicious user agents
-FTP
-- Login failures  
-- Unusual file transfers  
-
-Tunnel/VPN
-- Unexpected tunnel creation  
-- Unknown endpoints  
-
-SMTP
-- Outbound mail attempts  
-- Suspicious sender accounts  
-
-DHCP
-- IP address changes  
-- New devices appearing  
-
----
-
-Step 4 — Build a Timeline
-
-Combine logs into a timeline:
-T0 - User login event (4624)
-T1 - PowerShell executed suspicious command (4104)
-T2 - DNS Query to suspicious domain
-T3 - Outbound connection attempt
-T4 - Wazuh alert triggered
-	- This helps determine if the activity is malicious or benign.
-—-
-
-Step - 5 - Write Investigation Summary
-
-Template (Used in this lab):
-
+```text
 Alert:
-Initial Finding:
-Related Logs:
+Initial finding:
+Related logs:
 Analysis:
-Conclusion: (Benign / Suspicious / Needs Review)
-Recommended Action:
+Conclusion: Benign / Suspicious / Needs review
+Recommended action:
+```
 
+## Skills this builds
 
----
-
-Benefits
-
-This approach builds skills relevant to:
-
-- SOC Tier 1 analysis  
-- Threat detection  
-- Incident response  
-- Log correlation  
-- MITRE technique identification  
-
+- SOC Tier 1 analysis
+- Threat detection and log correlation
+- Incident response
+- MITRE ATT&CK technique identification

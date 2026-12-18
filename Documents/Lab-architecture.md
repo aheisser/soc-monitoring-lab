@@ -1,40 +1,45 @@
-Lab Architecture
+# Lab Architecture
 
-This document explains the layout of the SOC Monitoring VM environment.
+How the SOC monitoring lab is laid out.
 
-Components
+```mermaid
+flowchart LR
+    analyst["Analyst laptop"] -- "HTTPS 443" --> dash["Wazuh dashboard"]
+    analyst -- "SSH 22" --> mgr
+    subgraph server["Ubuntu Server (cloud VM)"]
+        mgr["Wazuh manager"] --> idx["Wazuh indexer"] --> dash
+    end
+    win["Windows 10 VM<br/>Wazuh agent"] -- "TCP 1514 events<br/>TCP 1515 enrollment" --> mgr
+    lin["Linux endpoint<br/>Wazuh agent"] -- "TCP 1514 / 1515" --> mgr
+```
 
-1. Wazuh Manager Stack (Ubuntu Server)
-- Wazuh Manager  
-- Wazuh Indexer  
-- Wazuh Dashboard  
-- Receives logs, runs detection rules, displays alerts
+## Components
 
-2. Windows 10 VM
-- Wazuh agent installed  
-- Generates:
-  - Windows Security Logs
-  - Process creation events
-  - Event logs from Atomic Red Team simulations
+### 1. Wazuh stack (Ubuntu Server)
+- **Manager:** receives agent events, decodes them and runs detection rules
+- **Indexer:** stores and indexes alerts and events
+- **Dashboard:** web UI for alerts, agents and the MITRE ATT&CK view
 
-3. (Optional) Linux Endpoint(s)
-- Wazuh Linux agent  
-- Additional logs for multi-host detection scenarios
+### 2. Windows 10 VM
+- Wazuh agent installed
+- Sends Windows Security logs, process creation events and events from the Atomic Red Team tests
 
-Network Flow Diagram:
+### 3. Linux endpoint
+- Wazuh Linux agent
+- Sends auth logs, syslog and file integrity events for multi-host scenarios
 
-[Local Computer] ---- HTTPS ----> [Wazuh Dashboard / Ubuntu Cloud VM] | +---- SSH ----> Ubuntu Server (Manager)
-Windows 10 VM ---- TCP/1514 ----> Wazuh Manager (Log Ingestion)
+## Ports
 
-Ports Used:
-- TCP 1514/1515 — Wazuh agent → Manager  
-- TCP 22 — SSH  
-- TCP 443 / 5601 — Dashboard access  
+| Port | Direction | Purpose |
+|---|---|---|
+| TCP 1514 | Agent → manager | Event forwarding |
+| TCP 1515 | Agent → manager | Agent enrollment |
+| TCP 22 | Analyst → server | SSH administration |
+| TCP 443 | Analyst → dashboard | Dashboard access |
 
- Purpose of This Lab:
-- Build real SIEM hands-on experience  
-- Analyze endpoint & network logs  
-- Simulate attacker techniques  
-- Practice SOC-style alert triage  
+## Purpose
 
-
+- Build hands-on SIEM experience
+- Analyze endpoint and network logs
+- Simulate attacker techniques
+- Practice SOC-style alert triage

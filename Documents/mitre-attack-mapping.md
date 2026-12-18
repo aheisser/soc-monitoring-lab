@@ -1,45 +1,35 @@
-MITRE ATT&CK Mapping
+# MITRE ATT&CK Mapping
 
-This document maps Atomic Red Team tests and Wazuh detections to MITRE ATT&CK techniques.
+Maps the lab's simulations and Wazuh detections to MITRE ATT&CK techniques.
 
----
+## Purpose
 
- Purpose
+- Show detection coverage
+- Align log events and alerts with the ATT&CK framework
+- Find gaps to work on next
 
-- Demonstrate detection coverage  
-- Align log events and alerts to ATT&CK framework  
-- Identify potential gaps  
+## Mapping
 
----
+| Technique ID | Technique | Source | Host | Wazuh rule ID | Notes |
+|---|---|---|---|---|---|
+| T1082 | System Information Discovery | Atomic Red Team | Win10-lab | 500002 | System info commands executed |
+| T1059 | Command and Scripting Interpreter | Atomic Red Team | Win10-lab | 510001 | Suspicious PowerShell execution |
+| T1003 | OS Credential Dumping (simulated) | Atomic Red Team | Win10-lab | 580050 | Elevated access attempt |
+| T1046 | Network Service Discovery | Manual (Nmap) | Ubuntu VM | 571000 | Port scanning detected |
 
-Mapping Table
+The full list of simulated techniques, including the Linux SSH tests and the Windows discovery commands, is in [Atomic Red Team tests](./Atomic-red-team-tests.md#summary).
 
-| Technique ID | Technique Name                  | Source               | Host        | Wazuh Rule ID | Notes |
-|--------------|----------------------------------|----------------------|-------------|----------------|-------|
-| T1082        | System Information Discovery     | Atomic Red Team      | Win10-lab   | 500002         | System info commands executed |
-| T1059        | Command & Scripting Interpreter  | Atomic Red Team      | Win10-lab   | 510001         | Suspicious PowerShell execution |
-| T1003        | Credential Dumping (Simulated)   | Atomic Red Team      | Win10-lab   | 580050         | Elevated access attempt |
-| T1046        | Network Service Scanning         | Manual (Nmap)        | Ubuntu VM   | 571000         | Detected port scanning activity |
+## What this shows
 
----
+- Wazuh detected key attacker behaviors.
+- Endpoint visibility on the Windows VM is strong.
+- Coverage to add next: persistence, lateral movement and privilege escalation.
 
- What This Shows
+## Dashboard evidence
 
-- Wazuh detected key attacker behaviors  
-- Endpoint visibility is strong for Windows VM  
-- Additional coverage can be added:
-  - Persistence techniques  
-  - Lateral movement  
-  - Privilege escalation  
+![Wazuh MITRE ATT&CK dashboard](../screenshots/wazuh-mitre-dashboard.png)
+![Wazuh MITRE ATT&CK dashboard, second view](../screenshots/wazuh-mitre-dashboard-2.png)
 
----
+## Keeping it current
 
- MITRE ATT&CK Dashboard Evidence
-
-![MITRE Dashboard](../screenshots/wazuh-mitre-dashboard.png)
-![MITRE Dashboard 2](../screenshots/wazuh-mitre-dashboard-2.png)
-
-
-Future Mapping
-
-As more Atomic tests are added, update this table to show evolving coverage.
+Add a row here for each new test so the table shows how coverage grows.

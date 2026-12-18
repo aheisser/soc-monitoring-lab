@@ -1,35 +1,39 @@
-Wazuh Manager Setup (Ubuntu Server)
+# Wazuh Manager Setup (Ubuntu Server)
 
-This document describes how the Wazuh manager stack was installed and configured.
+How the Wazuh manager, indexer and dashboard were installed and verified on Ubuntu Server.
 
+## 1. Update the server
 
-1. Update Ubuntu Server
-
-bash
+```bash
 sudo apt update && sudo apt upgrade -y
+```
 
-Service Verification:
- 
-Service Status:
+## 2. Install the Wazuh stack
 
-Verified running services:
-- wazuh-manager: active (running)
-- wazuh-indexer: active (running)
-- wazuh-dashboard: active (running)
+The manager, indexer and dashboard were installed together on the one server. Wazuh's all-in-one installation assistant does this in one step:
 
-Commands used:
+```bash
+curl -sO https://packages.wazuh.com/4.x/wazuh-install.sh
+sudo bash ./wazuh-install.sh -a
+```
+
+The installer prints the dashboard admin password at the end. Store it somewhere safe.
+
+## 3. Verify the services
+
+```bash
 sudo systemctl status wazuh-manager
 sudo systemctl status wazuh-indexer
 sudo systemctl status wazuh-dashboard
+```
 
-Dashboard Access (Completed):
+All three showed `active (running)`.
 
-Accessed Wazuh dashboard at:
-https://3.22.187.36
+## 4. Open the dashboard
 
-Logged in using admin account created during installation.
-Dashboard successfully displayed:
-- Agents page
+Browsed to `https://<MANAGER_IP>` and logged in with the admin account created during installation. The dashboard showed:
+- the Agents page
 - Security events
-- Welcome panel
+- the welcome panel
 
+Next: [enroll the Windows agent](./Windows-Agent-Setup.md).
